@@ -24,3 +24,5 @@ classes
 obj
 
 .DS_Store
+
+.local
