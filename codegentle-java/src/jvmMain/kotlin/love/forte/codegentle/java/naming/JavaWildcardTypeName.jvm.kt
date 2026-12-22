@@ -48,19 +48,15 @@ internal inline fun WildcardType.toWildcardTypeName(
 ): WildcardTypeName {
     val extendsBound = this.extendsBound
     if (extendsBound != null) {
-        // Upper, has lower bounds
-        val lower = extendsBound.toTypeName(typeVariables)
-        return UpperWildcardTypeName(lower.ref(refBlock))
+        val upperBound = extendsBound.toTypeName(typeVariables)
+        return LowerWildcardTypeName(upperBound.ref(refBlock))
     }
 
-    val superBound = this.superBound
-    if (superBound == null) {
-        return WildcardTypeName()
-        // UpperWildcardTypeName(JavaClassNames.OBJECT.ref(refBlock))
-    }
+    val superBound = this.superBound ?: return WildcardTypeName()
+    // UpperWildcardTypeName(JavaClassNames.OBJECT.ref(refBlock))
 
-    val upper = superBound.toTypeName(typeVariables)
-    return LowerWildcardTypeName(upper.ref(refBlock))
+    val lowerBound = superBound.toTypeName(typeVariables)
+    return UpperWildcardTypeName(lowerBound.ref(refBlock))
 }
 
 public fun java.lang.reflect.WildcardType.toWildcardTypeName(): WildcardTypeName {
@@ -70,14 +66,14 @@ public fun java.lang.reflect.WildcardType.toWildcardTypeName(): WildcardTypeName
 internal fun java.lang.reflect.WildcardType.toWildcardTypeName(
     map: MutableMap<Type, TypeVariableName>
 ): WildcardTypeName {
+    val lowerBounds = lowerBounds.map { it.toTypeName(map).ref() }
+    if (lowerBounds.isNotEmpty()) {
+        return UpperWildcardTypeName(lowerBounds)
+    }
+
     val upperBounds = upperBounds.map { it.toTypeName(map).ref() }
     if (upperBounds.isNotEmpty()) {
         return LowerWildcardTypeName(upperBounds)
-    }
-
-    val lowerBounds = lowerBounds.map { it.toTypeName(map).ref() }
-    if (upperBounds.isNotEmpty()) {
-        return UpperWildcardTypeName(lowerBounds)
     }
 
     return WildcardTypeName()
