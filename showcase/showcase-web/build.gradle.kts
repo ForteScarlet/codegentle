@@ -5,13 +5,12 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.jetbrainsCompose)
-    alias(libs.plugins.compose.hot.reload)
 }
 
 repositories {
     mavenCentral()
     google()
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
+    //maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
 }
 
 kotlin {

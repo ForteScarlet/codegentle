@@ -43,18 +43,14 @@ public interface JavaParameterCollector<B : JavaParameterCollector<B>> {
         addParameters(parameters.asList())
 }
 
-public inline fun <C : JavaParameterCollector<B>, B> C.addParameter(
+public inline fun <B : JavaParameterCollector<B>> B.addParameter(
     name: String,
     type: TypeRef<*>,
     block: JavaParameterSpec.Builder.() -> Unit = {}
-): B {
-    return addParameter(JavaParameterSpec(name, type, block))
-}
+): B = addParameter(JavaParameterSpec(name, type, block))
 
-public inline fun <C : JavaParameterCollector<B>, B> C.addParameter(
+public inline fun <B : JavaParameterCollector<B>> B.addParameter(
     name: String,
     type: TypeName,
     block: JavaParameterSpec.Builder.() -> Unit = {}
-): B {
-    return addParameter(JavaParameterSpec(name, type, block))
-}
+): B = addParameter(JavaParameterSpec(name, type, block))

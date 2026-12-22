@@ -20,7 +20,7 @@ import love.forte.codegentle.common.naming.TypeName
 import love.forte.codegentle.common.ref.TypeRef
 
 @SubclassOptInRequired(CodeGentleBuilderExtensionImplementation::class)
-public interface JavaFieldCollector<B : JavaMethodCollector<B>> {
+public interface JavaFieldCollector<B : JavaFieldCollector<B>> {
     /**
      * Add fields to this sealed type.
      */

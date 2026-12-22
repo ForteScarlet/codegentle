@@ -49,47 +49,47 @@ internal abstract class KotlinTypeSpecBuilderImpl<T : KotlinTypeSpec, B : Kotlin
     protected abstract val self: B
 
     // Common documentation methods
-    override fun addDoc(codeValue: CodeValue): B = self.apply {
+    override fun addDoc(codeValue: CodeValue): B = self.also {
         kDoc.addCode(codeValue)
     }
 
-    override fun addDoc(format: String, vararg argumentParts: CodeArgumentPart): B = self.apply {
-            kDoc.addCode(format, *argumentParts)
-        }
+    override fun addDoc(format: String, vararg argumentParts: CodeArgumentPart): B = self.also {
+        kDoc.addCode(format, *argumentParts)
+    }
 
 
     // Common annotation methods
-    override fun addAnnotation(ref: AnnotationRef): B = self.apply {
+    override fun addAnnotation(ref: AnnotationRef): B = self.also {
         annotationRefs.add(ref)
     }
 
-    override fun addAnnotations(refs: Iterable<AnnotationRef>): B = self.apply {
+    override fun addAnnotations(refs: Iterable<AnnotationRef>): B = self.also {
         annotationRefs.addAll(refs)
     }
 
     // Common modifier methods
-    override fun addModifiers(vararg modifiers: KotlinModifier): B = self.apply {
+    override fun addModifiers(vararg modifiers: KotlinModifier): B = self.also {
         modifierSet.addAll(modifiers)
     }
 
-    override fun addModifiers(modifiers: Iterable<KotlinModifier>): B = self.apply {
+    override fun addModifiers(modifiers: Iterable<KotlinModifier>): B = self.also {
         modifierSet.addAll(modifiers)
     }
 
-    override fun addModifier(modifier: KotlinModifier): B = self.apply {
+    override fun addModifier(modifier: KotlinModifier): B = self.also {
         modifierSet.add(modifier)
     }
 
     // Common type variable methods
-    override fun addTypeVariables(vararg typeVariables: TypeRef<TypeVariableName>): B = self.apply {
+    override fun addTypeVariables(vararg typeVariables: TypeRef<TypeVariableName>): B = self.also {
         typeVariableRefs.addAll(typeVariables)
     }
 
-    override fun addTypeVariables(typeVariables: Iterable<TypeRef<TypeVariableName>>): B = self.apply {
+    override fun addTypeVariables(typeVariables: Iterable<TypeRef<TypeVariableName>>): B = self.also {
         typeVariableRefs.addAll(typeVariables)
     }
 
-    override fun addTypeVariable(typeVariable: TypeRef<TypeVariableName>): B = self.apply {
+    override fun addTypeVariable(typeVariable: TypeRef<TypeVariableName>): B = self.also {
         typeVariableRefs.add(typeVariable)
     }
 }

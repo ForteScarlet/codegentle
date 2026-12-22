@@ -45,12 +45,10 @@ public interface JavaSubtypeCollector<B : JavaSubtypeCollector<B>> {
  * @param block a lambda for configuring the [JavaAnnotationTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubAnnotationType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubAnnotationType(
     name: String,
     block: JavaAnnotationTypeSpec.Builder.() -> Unit
-): B {
-    return addSubtype(JavaAnnotationTypeSpec(name, block))
-}
+): B = addSubtype(JavaAnnotationTypeSpec(name, block))
 
 /**
  * Adds a sub enum type to this [JavaSubtypeCollector].
@@ -59,12 +57,10 @@ public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubAnnotationType(
  * @param block a lambda for configuring the [JavaEnumTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubEnumType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubEnumType(
     name: String,
     block: JavaEnumTypeSpec.Builder.() -> Unit = {}
-): B {
-    return addSubtype(JavaEnumTypeSpec(name, block))
-}
+): B = addSubtype(JavaEnumTypeSpec(name, block))
 
 /**
  * Adds a sub record type to this [JavaSubtypeCollector].
@@ -73,12 +69,10 @@ public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubEnumType(
  * @param block a lambda for configuring the [JavaRecordTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubRecordType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubRecordType(
     name: String,
     block: JavaRecordTypeSpec.Builder.() -> Unit = {}
-): B {
-    return addSubtype(JavaRecordTypeSpec(name, block))
-}
+): B = addSubtype(JavaRecordTypeSpec(name, block))
 
 /**
  * Adds a sub sealed type to this [JavaSubtypeCollector].
@@ -88,13 +82,11 @@ public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubRecordType(
  * @param block a lambda for configuring the [JavaSealedTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubSealedType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubSealedType(
     kind: JavaTypeSpec.Kind,
     name: String,
     block: JavaSealedTypeSpec.Builder.() -> Unit = {}
-): B {
-    return addSubtype(JavaSealedTypeSpec(kind, name, block))
-}
+): B = addSubtype(JavaSealedTypeSpec(kind, name, block))
 
 /**
  * Adds a sub simple type to this [JavaSubtypeCollector].
@@ -104,13 +96,11 @@ public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubSealedType(
  * @param block a lambda for configuring the [JavaSimpleTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubSimpleType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubSimpleType(
     kind: JavaTypeSpec.Kind,
     name: String,
     block: JavaSimpleTypeSpec.Builder.() -> Unit = {}
-): B {
-    return addSubtype(JavaSimpleTypeSpec(kind, name, block))
-}
+): B = addSubtype(JavaSimpleTypeSpec(kind, name, block))
 
 /**
  * Adds a sub anonymous class type to this [JavaSubtypeCollector].
@@ -119,12 +109,10 @@ public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubSimpleType(
  * @param block a lambda for configuring the [JavaAnonymousClassTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubAnonymousClassType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubAnonymousClassType(
     anonymousTypeArguments: CodeValue,
     block: JavaAnonymousClassTypeSpec.Builder.() -> Unit = {}
-): B {
-    return addSubtype(JavaAnonymousClassTypeSpec(anonymousTypeArguments, block))
-}
+): B = addSubtype(JavaAnonymousClassTypeSpec(anonymousTypeArguments, block))
 
 /**
  * Adds a sub non-sealed type to this [JavaSubtypeCollector].
@@ -134,10 +122,8 @@ public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubAnonymousClassType(
  * @param block a lambda for configuring the [JavaNonSealedTypeSpec.Builder]
  * @return this [JavaSubtypeCollector] itself
  */
-public inline fun <C : JavaSubtypeCollector<B>, B> C.addSubNonSealedType(
+public inline fun <B : JavaSubtypeCollector<B>> B.addSubNonSealedType(
     kind: JavaTypeSpec.Kind,
     name: String,
     block: JavaNonSealedTypeSpec.Builder.() -> Unit = {}
-): B {
-    return addSubtype(JavaNonSealedTypeSpec(kind, name, block))
-}
+): B = addSubtype(JavaNonSealedTypeSpec(kind, name, block))

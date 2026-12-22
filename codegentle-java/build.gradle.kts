@@ -1,5 +1,4 @@
 import com.google.devtools.ksp.gradle.KspAATask
-import com.google.devtools.ksp.gradle.KspTaskMetadata
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
@@ -110,7 +109,6 @@ kotlin {
     // https://kotlinlang.org/docs/native-target-support.html
     // Tair1
     //// Apple macOS hosts only:
-    macosX64()
     macosArm64()
     iosSimulatorArm64()
     iosX64()
@@ -121,11 +119,8 @@ kotlin {
     linuxArm64()
     //// Apple macOS hosts only:
     watchosSimulatorArm64()
-    watchosX64()
-    watchosArm32()
     watchosArm64()
     tvosSimulatorArm64()
-    tvosX64()
     tvosArm64()
 
     // Tair3
@@ -141,8 +136,10 @@ kotlin {
         commonMain {
             kotlin.srcDir(project.layout.buildDirectory.dir("generated/ksp/metadata/commonMain/kotlin"))
 
-            tasks.withType<KspTaskMetadata> {
-                kotlin.srcDir(destinationDirectory.file("kotlin"))
+            tasks.withType<KspAATask>().configureEach {
+                if (name == "kspCommonMainKotlinMetadata") {
+                    kotlin.srcDir(project.files(kspConfig.kotlinOutputDir).builtBy(this))
+                }
             }
 
             dependencies {
