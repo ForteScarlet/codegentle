@@ -22,8 +22,10 @@ import love.forte.codegentle.common.utils.BlankLineManager
 import love.forte.codegentle.common.writer.withIndentBlock
 import love.forte.codegentle.java.JavaModifier
 import love.forte.codegentle.java.naming.JavaClassNames
+import love.forte.codegentle.java.spec.JavaRecordTypeSpec
 import love.forte.codegentle.java.spec.JavaTypeSpec
 import love.forte.codegentle.java.spec.internal.JavaSimpleTypeSpecImpl
+import love.forte.codegentle.java.writer.JavaCodeValueEmitOption
 import love.forte.codegentle.java.writer.JavaCodeWriter
 import love.forte.codegentle.java.writer.emit
 
@@ -48,7 +50,10 @@ internal fun JavaTypeSpec.emitSupers(codeWriter: JavaCodeWriter) {
     val extendsTypes: List<TypeName>
     val implementsTypes: List<TypeName>
 
-    if (kind == JavaTypeSpec.Kind.INTERFACE) {
+    if (kind == JavaTypeSpec.Kind.INTERFACE ||
+        kind == JavaTypeSpec.Kind.SEALED_INTERFACE ||
+        kind == JavaTypeSpec.Kind.NON_SEALED_INTERFACE
+    ) {
         extendsTypes = superinterfaces
         implementsTypes = emptyList()
     } else {
@@ -96,7 +101,6 @@ internal fun JavaCodeWriter.emitImplements(implementsTypes: List<TypeName>) {
 internal inline fun JavaTypeSpec.emitMembers(
     codeWriter: JavaCodeWriter,
     blankLineManager: BlankLineManager,
-    isRecord: Boolean = false,
     block: (blankLineManager: BlankLineManager) -> Unit = { }
 ) {
     codeWriter.pushType(this)
@@ -129,17 +133,27 @@ internal inline fun JavaTypeSpec.emitMembers(
 
     // Initializer block
     if (!initializerBlock.isEmpty()) {
-        // Both regular classes and records support instance initializer blocks
-        // In records, initializer blocks are executed after the implicit constructor
-        // assigns the record components
-
-        // Each part in the initializerBlock should be emitted as a separate {} block
         blankLineManager.withRequirement {
             codeWriter.withIndentBlock {
                 codeWriter.emit(initializerBlock)
                 codeWriter.emitNewLine()
             }
             codeWriter.emitNewLine()
+        }
+    }
+
+    if (this is JavaRecordTypeSpec) {
+        compactConstructor?.let { body ->
+            blankLineManager.withRequirement {
+                val visibility = modifiers.filterTo(mutableSetOf()) {
+                    it == JavaModifier.PUBLIC || it == JavaModifier.PRIVATE || it == JavaModifier.PROTECTED
+                }
+                codeWriter.emitModifiers(visibility)
+                codeWriter.withIndentBlock(prefix = name) {
+                    codeWriter.emit(body, JavaCodeValueEmitOption.EnsureTrailingNewline)
+                }
+                codeWriter.emitNewLine()
+            }
         }
     }
 

@@ -32,6 +32,7 @@ import love.forte.codegentle.java.ref.JavaTypeNameRefStatusComponent
 import love.forte.codegentle.java.spec.JavaFieldSpec
 import love.forte.codegentle.java.spec.JavaMethodSpec
 import love.forte.codegentle.java.spec.JavaParameterSpec
+import love.forte.codegentle.java.spec.JavaRecordTypeSpec
 import love.forte.codegentle.java.spec.JavaTypeSpec
 import love.forte.codegentle.java.strategy.JavaWriteStrategy
 import love.forte.codegentle.java.strategy.ToStringJavaWriteStrategy
@@ -202,6 +203,10 @@ private class ClassImportVisitor(
             visitTypeRef(ref)
         }
         // CodeValues
+        if (type is JavaRecordTypeSpec) {
+            type.mainConstructorParameters.forEach { visitParameterSpec(it) }
+            type.compactConstructor?.let { visitCodeValue(it) }
+        }
         visitCodeValue(type.staticBlock)
         visitCodeValue(type.initializerBlock)
         visitCodeValue(type.javadoc)
@@ -351,4 +356,3 @@ private class ClassImportVisitor(
         // }
     }
 }
-

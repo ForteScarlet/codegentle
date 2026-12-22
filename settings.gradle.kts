@@ -57,3 +57,4 @@ include("internal:enum-set-test")
 include(":tests:simple")
 
 include(":showcase:showcase-web")
+include(":tests:generated-code")

@@ -16,58 +16,17 @@
  */
 package love.forte.codegentle.java.naming
 
-import love.forte.codegentle.common.code.emitType
-import love.forte.codegentle.common.naming.EmptyWildcardTypeName
 import love.forte.codegentle.common.naming.LowerWildcardTypeName
-import love.forte.codegentle.common.naming.UpperWildcardTypeName
 import love.forte.codegentle.common.naming.WildcardTypeName
 import love.forte.codegentle.java.writer.JavaCodeWriter
-import love.forte.codegentle.java.writer.emit
 
 
 internal fun WildcardTypeName.emitTo(codeWriter: JavaCodeWriter) {
-    when (this) {
-        is LowerWildcardTypeName -> emitTo(codeWriter)
-        is UpperWildcardTypeName -> emitTo(codeWriter)
-        EmptyWildcardTypeName -> codeWriter.emit("?")
+    require(bounds.size <= 1) {
+        "A Java wildcard accepts one bound. Declare <T extends A & B> and use T for multiple bounds."
     }
-}
-
-internal fun LowerWildcardTypeName.emitTo(codeWriter: JavaCodeWriter) {
-    if (bounds.isNotEmpty()) {
-        var extends = false
-        bounds.forEachIndexed { index, upperBound ->
-            if (index == 0) {
-                // first
-                codeWriter.emit("?")
-            }
-
-            if (upperBound.typeName == JavaClassNames.OBJECT) {
-                // continue
-                return@forEachIndexed
-            }
-
-            if (!extends) {
-                codeWriter.emit(" extends %V") { emitType(upperBound) }
-                extends = true
-            } else {
-                codeWriter.emit(" & %V") { emitType(upperBound) }
-            }
-        }
-    }
-}
-
-internal fun UpperWildcardTypeName.emitTo(codeWriter: JavaCodeWriter) {
-    bounds.forEachIndexed { index, lowerBound ->
-        if (index == 0) {
-            // first
-            codeWriter.emit("? super %V") {
-                emitType(lowerBound)
-            }
-        } else {
-            codeWriter.emit(" & %V") {
-                emitType(lowerBound)
-            }
-        }
-    }
+    codeWriter.emit("?")
+    val bound = bounds.singleOrNull() ?: return
+    codeWriter.emit(if (this is LowerWildcardTypeName) " extends " else " super ")
+    codeWriter.emit(bound)
 }

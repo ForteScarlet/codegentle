@@ -26,6 +26,7 @@ import love.forte.codegentle.java.strategy.JavaWriteStrategy
 import love.forte.codegentle.java.strategy.ToStringJavaWriteStrategy
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -348,9 +349,8 @@ class JavaCodeWriterTests {
         val serializableClass = ClassName("java.io", "Serializable")
         val wildcardType = LowerWildcardTypeName(listOf(stringClass.ref(), serializableClass.ref()))
 
-        writer.emit(wildcardType)
-
-        assertEquals("? extends String & java.io.Serializable", out.toString())
+        assertFailsWith<IllegalArgumentException> { writer.emit(wildcardType) }
+        assertTrue(out.isEmpty())
     }
 
     @Test
@@ -373,9 +373,8 @@ class JavaCodeWriterTests {
         val objectClass = ClassName("java.lang", "Object")
         val wildcardType = UpperWildcardTypeName(listOf(stringClass.ref(), objectClass.ref()))
 
-        writer.emit(wildcardType)
-
-        assertEquals("? super String & Object", out.toString())
+        assertFailsWith<IllegalArgumentException> { writer.emit(wildcardType) }
+        assertTrue(out.isEmpty())
     }
 
     @Test

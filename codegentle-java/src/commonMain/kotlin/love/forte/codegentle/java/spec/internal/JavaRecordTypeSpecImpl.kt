@@ -16,6 +16,7 @@
 package love.forte.codegentle.java.spec.internal
 
 import love.forte.codegentle.common.code.CodeValue
+import love.forte.codegentle.common.code.isEmpty
 import love.forte.codegentle.common.naming.TypeName
 import love.forte.codegentle.common.naming.TypeVariableName
 import love.forte.codegentle.common.ref.AnnotationRef
@@ -59,11 +60,31 @@ internal class JavaRecordTypeSpecBuilderImpl(
         mainConstructorParameters.addAll(mainConstructorParams)
     }
 
-    override fun addMainConstructorParameters(mainConstructorParams: Iterable<JavaParameterSpec>): JavaRecordTypeSpec.Builder = apply {
+    override fun addMainConstructorParameters(
+        mainConstructorParams: Iterable<JavaParameterSpec>
+    ): JavaRecordTypeSpec.Builder = apply {
         mainConstructorParameters.addAll(mainConstructorParams)
     }
 
+    private var compactBody: CodeValue? = null
+
+    override fun compactConstructor(body: CodeValue): JavaRecordTypeSpec.Builder = apply {
+        require(compactBody == null) { "$name.compactConstructor is already declared" }
+        compactBody = body
+    }
+
     override fun build(): JavaRecordTypeSpec {
+        val initializer = initializerBlock.build()
+        require(initializer.isEmpty()) { "$name.initializerBlock is illegal in a record. Use a compact constructor." }
+        for (field in fields) {
+            require(JavaModifier.STATIC in field.modifiers) { "$name.fields[${field.name}] must be static in a record" }
+        }
+        if (compactBody != null) {
+            val componentTypes = mainConstructorParameters.map { it.type.typeName }
+            require(methods.none { it.isConstructor && it.parameters.map { p -> p.type.typeName } == componentTypes }) {
+                "$name.compactConstructor conflicts with the canonical constructor"
+            }
+        }
         return JavaRecordTypeSpecImpl(
             name = name,
             kind = JavaTypeSpec.Kind.RECORD,
@@ -75,7 +96,8 @@ internal class JavaRecordTypeSpecBuilderImpl(
             superinterfaces = superinterfaces.toList(),
             fields = fields.toList(),
             staticBlock = staticBlock.build(),
-            initializerBlock = initializerBlock.build(),
+            initializerBlock = initializer,
+            compactConstructor = compactBody,
             methods = methods.toList(),
             subtypes = subtypes.toList(),
         )
@@ -97,6 +119,7 @@ internal class JavaRecordTypeSpecImpl(
     override val superinterfaces: List<TypeName>,
     override val fields: List<JavaFieldSpec>,
     override val staticBlock: CodeValue,
+    override val compactConstructor: CodeValue?,
     override val initializerBlock: CodeValue,
     override val methods: List<JavaMethodSpec>,
     override val subtypes: List<JavaTypeSpec>
@@ -125,6 +148,7 @@ internal class JavaRecordTypeSpecImpl(
         if (superinterfaces != other.superinterfaces) return false
         if (fields != other.fields) return false
         if (staticBlock != other.staticBlock) return false
+        if (compactConstructor != other.compactConstructor) return false
         if (initializerBlock != other.initializerBlock) return false
         if (methods != other.methods) return false
         if (subtypes != other.subtypes) return false
@@ -143,6 +167,7 @@ internal class JavaRecordTypeSpecImpl(
         result = 31 * result + superinterfaces.hashCode()
         result = 31 * result + fields.hashCode()
         result = 31 * result + staticBlock.hashCode()
+        result = 31 * result + compactConstructor.hashCode()
         result = 31 * result + initializerBlock.hashCode()
         result = 31 * result + methods.hashCode()
         result = 31 * result + subtypes.hashCode()

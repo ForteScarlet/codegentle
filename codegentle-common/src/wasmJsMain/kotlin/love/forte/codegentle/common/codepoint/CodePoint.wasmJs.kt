@@ -19,6 +19,7 @@ package love.forte.codegentle.common.codepoint
 internal actual fun jsCodePointAt(str: String, index: Int): Int =
     jsCodePointAtInternal(str, index)
 
+@OptIn(ExperimentalWasmJsInterop::class)
 @Suppress("UNUSED_PARAMETER")
 internal actual fun jsFromCodePoint(code: Int): String =
     js("String.fromCodePoint(code)")

@@ -40,10 +40,6 @@ internal fun JavaRecordTypeSpec.emitTo(
         codeWriter.emit("record $name")
         codeWriter.emitTypeVariableRefs(typeVariables)
 
-        emitSupers(codeWriter)
-
-        codeWriter.popType()
-
         // Emit main constructor parameters
         codeWriter.emit("(")
 
@@ -57,11 +53,13 @@ internal fun JavaRecordTypeSpec.emitTo(
         }
 
         codeWriter.emit(")")
+        emitSupers(codeWriter)
+        codeWriter.popType()
 
         codeWriter.emitNewLine(" {")
 
         val blankLineManager = BlankLineManager(codeWriter)
-        emitMembers(codeWriter, blankLineManager, isRecord = true)
+        emitMembers(codeWriter, blankLineManager)
 
         codeWriter.popTypeVariableRefs(typeVariables)
 

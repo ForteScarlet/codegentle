@@ -58,11 +58,13 @@ public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addDepre
 /**
  * Add annotation ref: [JavaAnnotationNames.SuppressWarnings]
  *
- * @param values `value` of `java.lang.SuppressWarnings`.
+ * @param values Warning names. No arguments produce an empty array.
  */
 public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addSuppressWarnings(vararg values: String): B {
     return collector.addAnnotation(JavaAnnotationNames.SuppressWarnings) {
-        if (values.isNotEmpty()) {
+        if (values.isEmpty()) {
+            addMember("value", "{}")
+        } else {
             for (value in values) {
                 addMember("value", "%V") { emitString(value) }
             }
@@ -87,22 +89,20 @@ public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addDocum
 /**
  * Add annotation ref: [JavaAnnotationNames.Retention]
  *
- * @param value `value` of `java.lang.annotation.Retention`
+ * @throws IllegalArgumentException if the retention policy is missing.
  */
-public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addRetention(value: AnnotationRetention? = null): B {
+public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addRetention(
+    value: AnnotationRetention? = null
+): B {
     return collector.addAnnotation(JavaAnnotationNames.Retention) {
-        val javaRetentionName = when (value) {
+        val retentionName = when (requireNotNull(value) { "Retention requires a policy" }) {
             AnnotationRetention.SOURCE -> "SOURCE"
             AnnotationRetention.BINARY -> "CLASS"
             AnnotationRetention.RUNTIME -> "RUNTIME"
-            null -> null
         }
-
-        javaRetentionName?.also { retentionName ->
-            addMember("value", "%V.%V") {
-                emitType(ClassName("java.lang.annotation", "Retention"))
-                emitLiteral(retentionName)
-            }
+        addMember("value", "%V.%V") {
+            emitType(ClassName("java.lang.annotation", "RetentionPolicy"))
+            emitLiteral(retentionName)
         }
     }
 }
@@ -112,14 +112,16 @@ public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addReten
  *
  * Note that [values] are not validated.
  *
- * @param values Elements of `java.lang.annotation.ElementType`.
+ * @param values Elements of `java.lang.annotation.ElementType`. No arguments produce an empty target set.
  * All chars must meet `it in 'A'..'Z' || it == '_'`.
  *
  * @throws IllegalArgumentException if any chars not meet `it in 'A'..'Z' || it == '_'`
  */
 public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addTarget(vararg values: String): B {
     return collector.addAnnotation(JavaAnnotationNames.Target) {
-        if (values.isNotEmpty()) {
+        if (values.isEmpty()) {
+            addMember("value", "{}")
+        } else {
             for (value in values) {
                 val elementName = value.uppercase()
                 require(elementName.all { it in 'A'..'Z' || it == '_' }) { "Invalid element name: $value" }
@@ -169,7 +171,8 @@ public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addFunct
 /**
  * Add annotation ref: [JavaAnnotationNames.Generated] since Java 9.
  *
- * @param values `value` of `javax.annotation.processing.Generated`.
+ * @param values Generator names. An empty array produces an explicit empty value.
+ * @throws IllegalArgumentException if the names array is missing.
  * @param date `date` of `javax.annotation.processing.Generated`.
  * @param comments `comments` of `javax.annotation.processing.Generated`.
  */
@@ -179,7 +182,10 @@ public fun <B : AnnotationRefCollector<B>> AnnotationRefCollectorOps<B>.addGener
     comments: String? = null
 ): B {
     return collector.addAnnotation(JavaAnnotationNames.Generated) {
-        values?.takeIf { it.isNotEmpty() }?.also { values ->
+        requireNotNull(values) { "Generated requires a value array" }
+        if (values.isEmpty()) {
+            addMember("value", "{}")
+        } else {
             for (value in values) {
                 addMember("value", "%V") { emitString(value) }
             }

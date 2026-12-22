@@ -53,95 +53,95 @@ internal abstract class JavaTypeSpecBuilderImpl<
     protected open val self: B
         get() = this as B
 
-    override fun addDoc(codeValue: CodeValue): B = self.apply {
+    override fun addDoc(codeValue: CodeValue): B = self.also {
         javadoc.addCode(codeValue)
     }
 
-    override fun addDoc(format: String, vararg argumentParts: CodeArgumentPart): B = self.apply {
+    override fun addDoc(format: String, vararg argumentParts: CodeArgumentPart): B = self.also {
         javadoc.addCode(format, *argumentParts)
     }
 
-    override fun addStaticBlock(codeValue: CodeValue): B = self.apply {
+    override fun addStaticBlock(codeValue: CodeValue): B = self.also {
         staticBlock.addCode(codeValue)
     }
 
-    override fun addStaticBlock(format: String, vararg argumentParts: CodeArgumentPart): B = self.apply {
+    override fun addStaticBlock(format: String, vararg argumentParts: CodeArgumentPart): B = self.also {
         staticBlock.addCode(format, *argumentParts)
     }
 
-    override fun addInitializerBlock(codeValue: CodeValue): B = self.apply {
+    override fun addInitializerBlock(codeValue: CodeValue): B = self.also {
         initializerBlock.addCode(codeValue)
     }
 
-    override fun addInitializerBlock(format: String, vararg argumentParts: CodeArgumentPart): B = self.apply {
+    override fun addInitializerBlock(format: String, vararg argumentParts: CodeArgumentPart): B = self.also {
         initializerBlock.addCode(format, *argumentParts)
     }
 
-    override fun addAnnotation(ref: AnnotationRef): B = self.apply {
+    override fun addAnnotation(ref: AnnotationRef): B = self.also {
         annotationRefs.add(ref)
     }
 
-    override fun addAnnotations(refs: Iterable<AnnotationRef>): B = self.apply {
+    override fun addAnnotations(refs: Iterable<AnnotationRef>): B = self.also {
         annotationRefs.addAll(refs)
     }
 
-    override fun addModifiers(vararg modifiers: JavaModifier): B = self.apply {
+    override fun addModifiers(vararg modifiers: JavaModifier): B = self.also {
         modifierSet.addAll(modifiers)
     }
 
-    override fun addModifiers(modifiers: Iterable<JavaModifier>): B = self.apply {
+    override fun addModifiers(modifiers: Iterable<JavaModifier>): B = self.also {
         modifierSet.addAll(modifiers)
     }
 
-    override fun addModifier(modifier: JavaModifier): B = self.apply {
+    override fun addModifier(modifier: JavaModifier): B = self.also {
         modifierSet.add(modifier)
     }
 
-    override fun addTypeVariables(vararg typeVariables: TypeRef<TypeVariableName>): B = self.apply {
+    override fun addTypeVariables(vararg typeVariables: TypeRef<TypeVariableName>): B = self.also {
         typeVariableRefs.addAll(typeVariables)
     }
 
-    override fun addTypeVariables(typeVariables: Iterable<TypeRef<TypeVariableName>>): B = self.apply {
+    override fun addTypeVariables(typeVariables: Iterable<TypeRef<TypeVariableName>>): B = self.also {
         typeVariableRefs.addAll(typeVariables)
     }
 
-    override fun addTypeVariable(typeVariable: TypeRef<TypeVariableName>): B = self.apply {
+    override fun addTypeVariable(typeVariable: TypeRef<TypeVariableName>): B = self.also {
         typeVariableRefs.add(typeVariable)
     }
 
-    override fun addFields(vararg fields: JavaFieldSpec): B = self.apply {
+    override fun addFields(vararg fields: JavaFieldSpec): B = self.also {
         this@JavaTypeSpecBuilderImpl.fields.addAll(fields)
     }
 
-    override fun addFields(fields: Iterable<JavaFieldSpec>): B = self.apply {
+    override fun addFields(fields: Iterable<JavaFieldSpec>): B = self.also {
         this@JavaTypeSpecBuilderImpl.fields.addAll(fields)
     }
 
-    override fun addField(field: JavaFieldSpec): B = self.apply {
+    override fun addField(field: JavaFieldSpec): B = self.also {
         fields.add(field)
     }
 
-    override fun addMethods(methods: Iterable<JavaMethodSpec>): B = self.apply {
+    override fun addMethods(methods: Iterable<JavaMethodSpec>): B = self.also {
         this@JavaTypeSpecBuilderImpl.methods.addAll(methods)
     }
 
-    override fun addMethods(vararg methods: JavaMethodSpec): B = self.apply {
+    override fun addMethods(vararg methods: JavaMethodSpec): B = self.also {
         this@JavaTypeSpecBuilderImpl.methods.addAll(methods)
     }
 
-    override fun addMethod(method: JavaMethodSpec): B = self.apply {
+    override fun addMethod(method: JavaMethodSpec): B = self.also {
         methods.add(method)
     }
 
-    override fun addSubtypes(vararg types: JavaTypeSpec): B = self.apply {
+    override fun addSubtypes(vararg types: JavaTypeSpec): B = self.also {
         subtypes.addAll(types)
     }
 
-    override fun addSubtypes(types: Iterable<JavaTypeSpec>): B = self.apply {
+    override fun addSubtypes(types: Iterable<JavaTypeSpec>): B = self.also {
         subtypes.addAll(types)
     }
 
-    override fun addSubtype(type: JavaTypeSpec): B = self.apply {
+    override fun addSubtype(type: JavaTypeSpec): B = self.also {
         subtypes.add(type)
     }
 }

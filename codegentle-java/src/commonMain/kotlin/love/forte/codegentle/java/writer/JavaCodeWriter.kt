@@ -16,7 +16,6 @@
  */
 package love.forte.codegentle.java.writer
 
-import love.forte.codegentle.common.code.CodePart.Companion.type
 import love.forte.codegentle.common.code.CodeValue
 import love.forte.codegentle.common.code.CodeValueSingleFormatBuilderDsl
 import love.forte.codegentle.common.code.isEmpty
@@ -160,9 +159,8 @@ public class JavaCodeWriter private constructor(
             emit(typeVariable)
             var firstBound = true
             for (bound in typeVariable.typeName.bounds) {
-                emit(if (firstBound) " extends %V" else " & %V") {
-                    type(bound)
-                }
+                emit(if (firstBound) " extends " else " & ")
+                emit(bound)
                 firstBound = false
             }
             firstTypeVariable = false
@@ -246,45 +244,6 @@ public class JavaCodeWriter private constructor(
         }
     }
 
-    /**
-     * Emits a WildcardTypeName in Java syntax.
-     * - EmptyWildcardTypeName: ? 
-     * - LowerWildcardTypeName: ? extends T
-     * - UpperWildcardTypeName: ? super T
-     */
-    private fun emitWildcardTypeName(wildcardTypeName: WildcardTypeName) {
-        when (wildcardTypeName) {
-            is EmptyWildcardTypeName -> {
-                // Unbounded wildcard in Java
-                emit("?")
-            }
-
-            is LowerWildcardTypeName -> {
-                // Upper bounded wildcard: ? extends T
-                emit("?")
-                if (wildcardTypeName.bounds.isNotEmpty()) {
-                    emit(" extends ")
-                    wildcardTypeName.bounds.forEachIndexed { index, bound ->
-                        if (index > 0) emit(" & ")
-                        emit(bound)
-                    }
-                }
-            }
-
-            is UpperWildcardTypeName -> {
-                // Lower bounded wildcard: ? super T
-                emit("?")
-                if (wildcardTypeName.bounds.isNotEmpty()) {
-                    emit(" super ")
-                    wildcardTypeName.bounds.forEachIndexed { index, bound ->
-                        if (index > 0) emit(" & ")
-                        emit(bound)
-                    }
-                }
-            }
-        }
-    }
-
     override fun emit(s: String) {
         emitAndIndent(s)
     }
@@ -323,7 +282,7 @@ public class JavaCodeWriter private constructor(
             }
 
             is WildcardTypeName -> {
-                emitWildcardTypeName(typeName)
+                typeName.emitTo(this)
                 if (isVararg) emit("...")
             }
 
@@ -332,7 +291,9 @@ public class JavaCodeWriter private constructor(
                 if (isVararg) emit("...")
             }
 
-            else -> throw IllegalArgumentException("Unsupported TypeName for Java code writer $typeName (${typeName::class})")
+            else -> throw IllegalArgumentException(
+                "Unsupported TypeName for Java code writer $typeName (${typeName::class})"
+            )
         }
     }
 

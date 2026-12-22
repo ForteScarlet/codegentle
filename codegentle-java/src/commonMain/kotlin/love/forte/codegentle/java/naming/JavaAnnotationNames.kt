@@ -41,7 +41,7 @@ public object JavaAnnotationNames {
     /**
      * see `java.lang.annotation.Documented`
      */
-    public val Documented: ClassName = ClassName("java.lang", "Documented")
+    public val Documented: ClassName = ClassName("java.lang.annotation", "Documented")
 
     /**
      * see `java.lang.annotation.Retention`

@@ -15,6 +15,8 @@
  */
 package love.forte.codegentle.java.spec
 
+import love.forte.codegentle.common.code.CodeValue
+import love.forte.codegentle.common.code.CodeValueBuilderDsl
 import love.forte.codegentle.common.naming.SuperinterfaceCollector
 import love.forte.codegentle.common.naming.TypeName
 import love.forte.codegentle.common.ref.TypeRef
@@ -41,25 +43,9 @@ public interface JavaRecordTypeSpec : NamedSpec, JavaTypeSpec {
 
     public val mainConstructorParameters: List<JavaParameterSpec>
 
-    /*
-     * Init constructor:
-     *
-     * ```java
-     * public record Student(String name, int age) {
-     *   // initializerBlock
-     *   public Student {
-     *     require(age > 0, "...")
-     *   }
-     *
-     *   static {  }
-     *
-     *   // Other constructor
-     *   public Student(String name) {
-     *     this(name, 24)
-     *   }
-     * }
-     * ```
-     */
+    /** Body of the compact canonical constructor, or null for no compact declaration. */
+    public val compactConstructor: CodeValue?
+        get() = null
 
     public companion object {
         /**
@@ -79,6 +65,14 @@ public interface JavaRecordTypeSpec : NamedSpec, JavaTypeSpec {
     public interface Builder :
         JavaTypeSpecBuilder<JavaRecordTypeSpec, Builder>,
         SuperinterfaceCollector<Builder> {
+
+        /**
+         * Declares a compact constructor with implicit record parameters.
+         *
+         * @throws UnsupportedOperationException if a custom builder lacks compact constructor support.
+         */
+        public fun compactConstructor(body: CodeValue): Builder =
+            throw UnsupportedOperationException("This record builder does not support compact constructors")
 
         override val kind: JavaTypeSpec.Kind
             get() = JavaTypeSpec.Kind.RECORD
@@ -131,3 +125,8 @@ public inline fun JavaRecordTypeSpec.Builder.addMainConstructorParameter(
         JavaParameterSpec(name, type, block)
     )
 }
+
+/** Builds the compact constructor body with the record components in scope. */
+public inline fun JavaRecordTypeSpec.Builder.compactConstructor(
+    block: CodeValueBuilderDsl
+): JavaRecordTypeSpec.Builder = compactConstructor(CodeValue(block))

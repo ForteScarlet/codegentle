@@ -1,0 +1,15 @@
+name: Generated source checks
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :codegentle-common:jvmTest :codegentle-java:jvmTest :codegentle-kotlin:jvmTest :tests:generated-code:test

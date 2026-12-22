@@ -15,6 +15,7 @@
  */
 package love.forte.codegentle.java
 
+import love.forte.codegentle.common.code.CodeValue
 import love.forte.codegentle.common.naming.parseToPackageName
 import love.forte.codegentle.common.ref.ref
 import love.forte.codegentle.java.naming.JavaClassNames
@@ -27,121 +28,93 @@ import love.forte.codegentle.java.strategy.ToStringJavaWriteStrategy
 import love.forte.codegentle.java.writer.writeToJavaString
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class JavaRecordInitializerBlockTest {
 
     @Test
-    fun testRecordWithInitializerBlock() {
+    fun derivedDisplayName() {
         val record = JavaRecordTypeSpec("Person") {
             addModifiers(JavaModifier.PUBLIC)
-
-            // Add record components
-            addMainConstructorParameter(
-                JavaParameterSpec("name", JavaClassNames.STRING.ref())
-            )
-            addMainConstructorParameter(
-                JavaParameterSpec("age", JavaPrimitiveTypeNames.INT.ref())
-            )
-
-            // Add a field that will be initialized in the initializer block
-            addField(
-                JavaFieldSpec(JavaClassNames.STRING.ref(), "displayName") {
-                    addModifiers(JavaModifier.PRIVATE)
-                    addModifiers(JavaModifier.STATIC)
-                }
-            )
-
-            // Add initializer block
-            addInitializerBlock(
-                "System.out.println(\"Initializing Person: \" + name);\n" +
-                    "this.displayName = name.toUpperCase();"
-            )
-
-            // Add a method that uses the initialized field
-            addMethod(
-                JavaMethodSpec("getDisplayName") {
-                    addModifiers(JavaModifier.PUBLIC)
-                    returns(JavaClassNames.STRING.ref())
-                    addStatement("return displayName")
-                }
-            )
+            addMainConstructorParameter(JavaParameterSpec("name", JavaClassNames.STRING.ref()))
+            addMethod(JavaMethodSpec("displayName") {
+                addModifiers(JavaModifier.PUBLIC)
+                returns(JavaClassNames.STRING.ref())
+                addStatement("return name.toUpperCase()")
+            })
         }
-
-        val file = JavaFile("com.example".parseToPackageName(), record)
-        val generatedCode = file.writeToJavaString(ToStringJavaWriteStrategy)
-
-        val expectedCode = """
+        assertEquals(
+            """
             |package com.example;
             |
-            |public record Person(String name, int age) {
-            |    private static String displayName;
-            |
-            |    {
-            |        System.out.println("Initializing Person: " + name);
-            |        this.displayName = name.toUpperCase();
-            |    }
-            |
-            |    public String getDisplayName() {
-            |        return displayName;
+            |public record Person(String name) {
+            |    public String displayName() {
+            |        return name.toUpperCase();
             |    }
             |}
-        """.trimMargin()
-
-        assertEquals(expectedCode, generatedCode)
+            """.trimMargin(),
+            JavaFile("com.example", record).writeToJavaString()
+        )
     }
 
     @Test
-    fun testRecordWithMultipleInitializerBlocks() {
+    fun compactConstructor() {
         val record = JavaRecordTypeSpec("Product") {
             addModifiers(JavaModifier.PUBLIC)
-
-            // Add record components
-            addMainConstructorParameter(
-                JavaParameterSpec("name", JavaClassNames.STRING.ref()) { }
-            )
-            addMainConstructorParameter(
-                JavaParameterSpec("price", JavaPrimitiveTypeNames.DOUBLE.ref()) { }
-            )
-
-            // Add fields
-            addField(
-                JavaFieldSpec(JavaPrimitiveTypeNames.BOOLEAN.ref(), "isValid") {
-                    addModifiers(JavaModifier.PRIVATE)
-                }
-            )
-
-            // Add first initializer block
-            addInitializerBlock(
-                "System.out.println(\"First initializer block\");\n" +
-                    "this.isValid = price > 0;\n"
-            )
-
-            // Add second initializer block
-            addInitializerBlock(
-                "System.out.println(\"Second initializer block\");\n" +
-                    "if (!isValid) throw new IllegalArgumentException(\"Invalid price\");"
-            )
+            addMainConstructorParameter(JavaParameterSpec("price", JavaPrimitiveTypeNames.DOUBLE.ref()))
+            compactConstructor(CodeValue("if (!(price > 0)) throw new IllegalArgumentException();"))
+            addMethod(JavaMethodSpec("isValid") {
+                addModifiers(JavaModifier.PUBLIC)
+                returns(JavaPrimitiveTypeNames.BOOLEAN.ref())
+                addStatement("return price > 0")
+            })
         }
-
-        val file = JavaFile("com.example".parseToPackageName(), record)
-        val generatedCode = buildString { file.writeTo(this, ToStringJavaWriteStrategy) }
-
-        val expectedCode = """
+        assertEquals(
+            """
             |package com.example;
             |
-            |public record Product(String name, double price) {
-            |    private boolean isValid;
+            |public record Product(double price) {
+            |    public Product {
+            |        if (!(price > 0)) throw new IllegalArgumentException();
+            |    }
             |
-            |    {
-            |        System.out.println("First initializer block");
-            |        this.isValid = price > 0;
-            |        System.out.println("Second initializer block");
-            |        if (!isValid) throw new IllegalArgumentException("Invalid price");
+            |    public boolean isValid() {
+            |        return price > 0;
             |    }
             |}
-        """.trimMargin()
+            """.trimMargin(),
+            JavaFile("com.example", record).writeToJavaString()
+        )
+    }
 
-        assertEquals(expectedCode, generatedCode)
+    @Test
+    fun rejectsInstanceState() {
+        assertFailsWith<IllegalArgumentException> {
+            JavaRecordTypeSpec("Person") { addInitializerBlock("System.out.println(name);") }
+        }
+        assertFailsWith<IllegalArgumentException> {
+            JavaRecordTypeSpec("Product") {
+                addField(JavaFieldSpec(JavaPrimitiveTypeNames.BOOLEAN.ref(), "isValid"))
+            }
+        }
+    }
+
+    @Test
+    fun rejectsDuplicateCanonicalConstructors() {
+        assertFailsWith<IllegalArgumentException> {
+            JavaRecordTypeSpec("Product") {
+                compactConstructor(CodeValue())
+                compactConstructor(CodeValue())
+            }
+        }
+        val price = JavaParameterSpec("price", JavaPrimitiveTypeNames.DOUBLE.ref())
+        assertFailsWith<IllegalArgumentException> {
+            JavaRecordTypeSpec("Product") {
+                addMainConstructorParameter(price)
+                addMethod(JavaMethodSpec { addParameter(price) })
+                compactConstructor(CodeValue())
+            }
+        }
     }
 
     @Test
